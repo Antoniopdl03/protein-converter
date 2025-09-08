@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conversor de Proteínas: Crudo ↔ Cocido</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:#131a21;
+    --text:#e6edf3;
+    --muted:#9fb0c0;
+    --accent:#3aa7ff;
+    --good:#2ecc71;
+    --warn:#f1c40f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background: var(--bg);
+    color: var(--text);
+    display:flex; align-items: center; justify-content: center;
+    padding:24px;
+  }
+  .app{
+    width:min(880px,100%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--panel);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+    padding:20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  header{
+    display:flex; gap:14px; align-items:center; margin-bottom:12px;
+  }
+  header .dot{width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent)}
+  h1{font-size:20px; margin:0}
+  .sub{font-size:13px; color:var(--muted)}
+  .grid{
+    display:grid; gap:16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px){
+    .grid{grid-template-columns: 1.2fr 1fr;}
+  }
+  fieldset{
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:12px; padding:16px; margin:0;
+  }
+  legend{font-size:12px; color:var(--muted); padding:0 8px}
+  label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+  select,input{
+    width:100%; padding:12px 12px; font-size:16px;
+    background:#0f151c; color:var(--text);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:10px; outline:none;
+  }
+  .row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+  .switch{
+    display:flex; border:1px solid rgba(255,255,255,0.12); border-radius:10px; overflow:hidden;
+  }
+  .switch button{
+    flex:1; background:#0f151c; color:var(--muted); border:0; padding:10px; cursor:pointer;
+    font-weight:600;
+  }
+  .switch button.active{ color:var(--text); background:#141c24; outline:2px solid rgba(58,167,255,0.25) }
+  .result{
+    background:#0f151c; border:1px solid rgba(255,255,255,0.12);
+    border-radius:12px; padding:16px; margin-top:12px;
+  }
+  .big{
+    font-size:28px; font-weight:800; letter-spacing:.2px;
+  }
+  .muted{color:var(--muted); font-size:13px}
+  .caps{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  .pill{
+    display:inline-block; background:#0f151c; border:1px solid rgba(255,255,255,0.12);
+    padding:6px 10px; border-radius:999px; font-size:12px; color:var(--muted); margin-right:6px; cursor:pointer;
+  }
+  .pill:hover{color:var(--text); border-color:rgba(255,255,255,0.28)}
+  .footer{margin-top:10px; font-size:12px; color:var(--muted)}
+  .tips{font-size:12px; line-height:1.45}
+  .ok{color:var(--good)} .warn{color:var(--warn)}
+  .note{margin-top:12px; font-size:13px; color:var(--muted)}
+  .copy{
+    margin-top:10px;
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:#0f151c; color:var(--text); border-radius:10px; padding:10px 12px; cursor:pointer;
+  }
+  .copy small{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Conversor de proteínas crudo a cocido y viceversa">
+    <header>
+      <div class="dot" aria-hidden="true"></div>
+      <div>
+        <h1>Conversor de Proteínas: Crudo ↔ Cocido</h1>
+        <div class="sub">Elige la proteína y convierte gramos con factores realistas de cocción.</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section>
+        <fieldset>
+          <legend>Entrada</legend>
+          <label for="protein">Tipo de proteína</label>
+          <select id="protein" aria-label="Tipo de proteína">
+          </select>
+
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label class="caps">Dirección</label>
+              <div class="switch" role="tablist" aria-label="Dirección de conversión">
+                <button id="rawToCooked" class="active" role="tab" aria-selected="true">Crudo → Cocido</button>
+                <button id="cookedToRaw" role="tab" aria-selected="false">Cocido → Crudo</button>
+              </div>
+            </div>
+            <div>
+              <label for="grams">Cantidad (gramos)</label>
+              <input type="number" id="grams" inputmode="decimal" min="0" step="1" placeholder="Ej. 200" aria-label="Cantidad en gramos"/>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <span class="caps">Rápidos:</span>
+            <span class="pill" data-g="100">100 g</span>
+            <span class="pill" data-g="150">150 g</span>
+            <span class="pill" data-g="200">200 g</span>
+            <span class="pill" data-g="250">250 g</span>
+            <span class="pill" data-g="300">300 g</span>
+          </div>
+
+          <div class="note">
+            Factores de rendimiento (yield) según cocción típica: plancha/hornilla/horno medio. Pueden variar ±5–10% por corte, grasa y método.
+          </div>
+        </fieldset>
+
+        <div class="result" aria-live="polite">
+          <div class="caps">Resultado</div>
+          <div class="big" id="output">—</div>
+          <div class="muted" id="detail">Selecciona opciones y escribe gramos.</div>
+          <button class="copy" id="copyBtn" title="Copiar resultado">
+            <span>Copiar</span> <small id="copied" style="opacity:.7">resultado y detalle</small>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <fieldset>
+          <legend>Factores usados</legend>
+          <div class="tips" id="factorInfo"></div>
+        </fieldset>
+
+        <fieldset style="margin-top:16px">
+          <legend>Notas rápidas</legend>
+          <ul class="tips">
+            <li>Pollo/res/cerdo suelen perder <strong>25–30%</strong> del peso → yield ≈ 0.70–0.75.</li>
+            <li>Pescados pierden <strong>15–20%</strong> → yield ≈ 0.80–0.85.</li>
+            <li>Camarón pierde ≈ <strong>30%</strong> → yield ≈ 0.70.</li>
+            <li>Huevos y claras pierden ≈ <strong>10%</strong> → yield ≈ 0.90.</li>
+            <li>La proteína (macronutriente) se concentra; el cambio principal es agua/grasa.</li>
+          </ul>
+        </fieldset>
+      </section>
+    </div>
+
+    <div class="footer">
+      Hecho con 💪 para planificar porciones. — Tip: en Notion, inserta un <em>Embed</em> con la URL pública de este archivo.
+    </div>
+  </div>
+
+<script>
+const YIELDS = [
+  { id:"chicken_breast", name:"Pechuga de pollo", yield:0.70, note:"Pérdida de agua, mínima grasa." },
+  { id:"chicken_thigh", name:"Muslo de pollo (sin piel)", yield:0.75, note:"Más jugoso, pierde un poco menos." },
+  { id:"beef_lean", name:"Carne magra de res", yield:0.70, note:"Depende del corte y % grasa." },
+  { id:"beef_ground_90", name:"Carne molida 90/10", yield:0.65, note:"Pierde grasa al cocinar." },
+  { id:"pork_loin", name:"Cerdo (lomo)", yield:0.70, note:"Similar a res magra." },
+  { id:"fish_white", name:"Pescado blanco (tilapia/merluza)", yield:0.80, note:"Retiene más agua que carnes rojas." },
+  { id:"salmon", name:"Salmón", yield:0.825, note:"Graso; retiene más peso." },
+  { id:"tuna_fresh", name:"Atún fresco", yield:0.80, note:"Similar a salmón/varía por punto." },
+  { id:"shrimp", name:"Camarón", yield:0.70, note:"Se encoge notablemente." },
+  { id:"egg_white", name:"Clara de huevo", yield:0.90, note:"Casi el mismo peso tras cocción." },
+  { id:"egg_whole", name:"Huevo entero", yield:0.90, note:"≈50 g crudo → 45 g cocido." },
+];
+
+const proteinSelect = document.getElementById('protein');
+const rawBtn = document.getElementById('rawToCooked');
+const cookedBtn = document.getElementById('cookedToRaw');
+const gramsInput = document.getElementById('grams');
+const outputEl = document.getElementById('output');
+const detailEl = document.getElementById('detail');
+const factorInfo = document.getElementById('factorInfo');
+const copyBtn = document.getElementById('copyBtn');
+const copiedSmall = document.getElementById('copied');
+
+function populateProteins(){
+  YIELDS.forEach(y=>{
+    const opt = document.createElement('option');
+    opt.value = y.id;
+    opt.textContent = y.name;
+    proteinSelect.appendChild(opt);
+  });
+  proteinSelect.value = "chicken_breast";
+}
+populateProteins();
+
+function currentYield(){
+  const id = proteinSelect.value;
+  return YIELDS.find(y=>y.id===id) || YIELDS[0];
+}
+
+function formatGrams(g){
+  if(!isFinite(g)) return "—";
+  const decimals = Math.abs(g) < 1000 ? 0 : 1;
+  return g.toFixed(decimals) + " g";
+}
+
+function calculate(){
+  const grams = parseFloat(gramsInput.value);
+  const y = currentYield().yield;
+  if(!grams || grams <= 0){
+    outputEl.textContent = "—";
+    detailEl.textContent = "Selecciona opciones y escribe gramos.";
+    updateFactorInfo();
+    return;
+  }
+  const dirRawToCooked = rawBtn.classList.contains('active');
+  let result, explain;
+  if(dirRawToCooked){
+    result = grams * y;
+    explain = `${grams} g crudo × yield ${y.toFixed(2)} = ${result.toFixed(0)} g cocido`;
+  }else{
+    result = grams / y;
+    explain = `${grams} g cocido ÷ yield ${y.toFixed(2)} = ${result.toFixed(0)} g crudo`;
+  }
+  outputEl.textContent = formatGrams(result);
+  const prot = currentYield();
+  detailEl.textContent = `${prot.name} · ${explain}`;
+  updateFactorInfo();
+}
+
+function updateFactorInfo(){
+  const prot = currentYield();
+  factorInfo.innerHTML = `
+    <div><strong>${prot.name}</strong></div>
+    <div>Yield usado: <strong>${prot.yield.toFixed(2)}</strong> (${(prot.yield*100).toFixed(0)}% del peso crudo).</div>
+    <div class="muted">${prot.note}</div>
+    <div style="margin-top:8px" class="muted">Tip: para invertir la conversión usa 1 / yield = ${(1/prot.yield).toFixed(2)}.</div>
+  `;
+}
+
+rawBtn.addEventListener('click', ()=>{
+  rawBtn.classList.add('active'); rawBtn.setAttribute('aria-selected','true');
+  cookedBtn.classList.remove('active'); cookedBtn.setAttribute('aria-selected','false');
+  calculate();
+});
+cookedBtn.addEventListener('click', ()=>{
+  cookedBtn.classList.add('active'); cookedBtn.setAttribute('aria-selected','true');
+  rawBtn.classList.remove('active'); rawBtn.setAttribute('aria-selected','false');
+  calculate();
+});
+proteinSelect.addEventListener('change', calculate);
+gramsInput.addEventListener('input', calculate);
+
+document.querySelectorAll('.pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    gramsInput.value = p.dataset.g;
+    calculate();
+  });
+});
+
+copyBtn.addEventListener('click', async ()=>{
+  const text = `${outputEl.textContent} — ${detailEl.textContent}`;
+  try{
+    await navigator.clipboard.writeText(text);
+    copiedSmall.textContent = '¡Copiado!';
+    setTimeout(()=>copiedSmall.textContent='resultado y detalle', 1600);
+  }catch(e){
+    copiedSmall.textContent = 'Copia manual requerida';
+    setTimeout(()=>copiedSmall.textContent='resultado y detalle', 2000);
+  }
+});
+
+updateFactorInfo();
+</script>
+</body>
+</html>
